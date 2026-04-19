@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rick and Morty</title>
+    <style>
+        :root {
+            --bunker-bg: #0d0f10;
+            --bunker-panel: #1a1d1e;
+            --bunker-accent: #97ce4c; /* Verde radioativo Rick & Morty */
+            --bunker-text: #c0c6cc;
+            --bunker-border: #33383a;
+            --danger-red: #d9534f;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        /* Estilização da barra de rolagem (Scrollbar) */
+        /* Firefox */
+        html {
+            scrollbar-width: thin;
+            scrollbar-color: var(--bunker-border) var(--bunker-bg);
+        }
+
+        /* WebKit (Chrome, Edge, Safari) */
+        ::-webkit-scrollbar {
+            width: 12px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bunker-bg);
+            border-left: 1px solid var(--bunker-border);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background-color: var(--bunker-border);
+            border: 2px solid var(--bunker-bg);
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background-color: var(--bunker-accent);
+        }
+
+        body {
+            background-color: var(--bunker-bg);
+            color: var(--bunker-text);
+            font-family: 'Courier New', Courier, monospace;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-image: radial-gradient(#1a1d1e 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-top: 2rem;
+        }
+
+        header h1 {
+            text-transform: uppercase;
+            color: var(--bunker-accent);
+            text-shadow: 0 0 10px rgba(151, 206, 76, 0.3);
+            letter-spacing: 3px;
+            border-bottom: 2px dashed var(--bunker-border);
+            padding-bottom: 10px;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 2rem;
+            background-color: var(--bunker-panel);
+            border: 3px solid var(--bunker-border);
+            border-radius: 4px;
+            box-shadow: inset 0 0 30px #000, 0 10px 20px rgba(0,0,0,0.8);
+            position: relative;
+        }
+
+        /* Simulando parafusos de um painel de bunker */
+        .container::before, .container::after {
+            content: '';
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            background-color: var(--bunker-border);
+            border-radius: 50%;
+            top: 15px;
+            box-shadow: inset 0 0 4px #000;
+        }
+        .container::before { left: 15px; }
+        .container::after { right: 15px; }
+
+        .inputItens {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        input {
+            padding: 12px 20px;
+            font-size: 1rem;
+            font-family: 'Courier New', Courier, monospace;
+            background-color: #000;
+            color: var(--bunker-accent);
+            border: 2px solid var(--bunker-border);
+            border-radius: 2px;
+            outline: none;
+            width: 100%;
+            max-width: 300px;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.8);
+        }
+
+        input:focus {
+            border-color: var(--bunker-accent);
+            box-shadow: 0 0 8px rgba(151, 206, 76, 0.4), inset 0 0 5px rgba(151, 206, 76, 0.2);
+        }
+
+        button {
+            padding: 12px 25px;
+            font-size: 1rem;
+            font-weight: bold;
+            font-family: 'Courier New', Courier, monospace;
+            background-color: var(--bunker-border);
+            color: var(--bunker-text);
+            border: 2px solid #000;
+            border-radius: 2px;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: all 0.3s ease;
+            box-shadow: 2px 2px 5px #000;
+        }
+
+        button:hover {
+            background-color: var(--bunker-accent);
+            color: #000;
+            border-color: var(--bunker-accent);
+            box-shadow: 0 0 15px rgba(151, 206, 76, 0.6);
+        }
+
+        .itens {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+        }
+
+        .item {
+            background-color: #111;
+            border: 2px solid var(--bunker-border);
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 4px 10px #000;
+            position: relative;
+            overflow: hidden;
+            transition: border-color 0.3s ease;
+        }
+
+        /* Faixa de "Confidencial" no canto do card */
+        .item::before {
+            content: 'CONFIDENCIAL';
+            position: absolute;
+            top: -12px;
+            right: -35px;
+            background: var(--danger-red);
+            color: #fff;
+            font-size: 0.7rem;
+            font-weight: bold;
+            padding: 20px 35px 5px;
+            transform: rotate(45deg);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.5);
+            letter-spacing: 1px;
+        }
+
+        .item img {
+            width: 100%;
+            border-radius: 2px;
+            border: 2px solid var(--bunker-border);
+            filter: grayscale(30%) contrast(110%);
+            transition: filter 0.3s ease;
+        }
+
+        .item:hover {
+            border-color: var(--bunker-accent);
+        }
+
+        .item:hover img {
+            filter: grayscale(0%) contrast(100%);
+        }
+
+        .item h2 {
+            color: var(--bunker-text);
+            font-size: 1.1rem;
+            margin: 15px 0 10px;
+            text-transform: uppercase;
+            border-bottom: 1px solid var(--bunker-border);
+            padding-bottom: 5px;
+        }
+
+        .item p {
+            margin: 8px 0;
+            font-size: 0.9rem;
+            color: #888;
+            text-align: left;
+        }
+        
+        /* Ajustes para PC (Telas Maiores) */
+        @media (min-width: 1024px) {
+            .itens {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        /* Ajustes para Dispositivos Móveis */
+        @media (max-width: 600px) {
+            header h1 {
+                font-size: 1.6rem;
+                letter-spacing: 1px;
+            }
+
+            .container {
+                width: 95%;
+                padding: 1.5rem 1rem;
+            }
+
+            .inputItens {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            input, button {
+                width: 100%;
+                max-width: none;
+            }
+
+            .itens {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Rick and Morty</h1>
+    </header>
+
+    <section>
+        <div class="container">
+            <div class="inputItens">
+                <input type="text" placeholder="pesquisar" id="input">
+                <button id="btn">pesquisar</button>
+            </div>
+
+            <div class="itens" id="itens">
+
+            </div>
+
+        </div>
+    </section>
+
+    <script>
+        const nome = document.getElementById('input');
+        const btn = document.getElementById('btn');
+        const itens = document.getElementById('itens');
+
+        btn.addEventListener('click', async () => {
+        try {
+            const name = nome.value
+            const api = await fetch(`https://rickandmortyapi.com/api/character/?name=${name}`);
+            const data = await api.json();
+
+            itens.textContent = '';
+            
+            // Validação de erro caso a API não encontre o personagem pesquisado
+            if (data.error) {
+                itens.innerHTML = '<p style="color: var(--danger-red); grid-column: 1 / -1; text-align: center; font-weight: bold; margin-top: 2rem;">ALERTA: Sujeito não encontrado nos registros do bunker.</p>';
+                return;
+            }
+
+            data.results.forEach((item) => {
+                const div = document.createElement('div');
+                div.classList.add('item');
+
+                const img = document.createElement('img');
+                img.src = item.image;
+                div.appendChild(img);
+
+                const name = document.createElement('h2');
+                name.textContent = item.name;
+                div.appendChild(name);
+
+                const status = document.createElement('p');
+                status.textContent = `Status: ${item.status}`;
+                div.appendChild(status);
+
+                const species = document.createElement('p');
+                species.textContent = `Species: ${item.species}`;
+                div.appendChild(species);
+
+                itens.appendChild(div);
+            })
+
+
+        } catch (error) {
+            console.log(error)
+        }
+        })
+    
+    </script>
+</body>
+</html>
